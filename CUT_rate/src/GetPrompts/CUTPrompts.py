@@ -1,0 +1,89 @@
+class CutPrompts():
+    #####################################################
+    ### Prompt class, defining various prompts and their related returns ###
+    #####################################################
+    '''
+    The given MILP problem is an independent set (indset) problem.\
+    The given MILP problem is a facility location problem.\
+    The given MILP problem is a set cover problem.\
+    '''
+    def __init__(self):
+        # Task description prompt
+        self.init_proportion = 'For this type of problem, a cut selection proportion around 0.5 may be generally suitable'
+        # self.prompt_task = "Given a Mixed-Integer Linear Programming (MILP) problem in the process of cut selection, including complete cut parameters, the current solver state, and the indices of already selected cuts.\
+        # We aim to accelerate the solving process through effective cut selection. \
+        # The task can be solved step-by-step: starting from the currently selected cuts, iteratively choose the most suitable cut to add to the sequence until the required number of cuts is reached. \
+        # In each step, you need to score all candidate cuts based on the information I provide, and I will select the high-scoring cuts to add into the model. \
+        # To avoid redundant or weak cuts, you may incorporate diversity or a degree of randomness in the selection process, while also considering the cuts that have already been selected.\
+        # You can also take into account correlations between cuts, for example, assigning similar scores to cuts derived from the same violated inequality family or constraint class, since they often have similar effects.This will help me build a more meaningful cut set.\
+        # Of course, I also welcome other interesting strategies that you might suggest."
+        self.prompt_task = "Given a Mixed-Integer Linear Programming (MILP) problem in the process of cut selection, including complete cut parameters and the current solver state.\
+        We aim to accelerate the solving process through effective cut selection. \
+        The task requires determining an optimal proportion of cuts to select from the available candidate cuts.\
+        The given MILP problem is a set cover problem.\
+        You need to recommend a selection percentage (between 1% to 100%) based on the information I provide. This proportion should make the subsequent specific cut selection more reasonable and thereby improve solving performance.\
+        This will help me select the most appropriate cut proportion. \
+        Of course, I also welcome other interesting strategies that you might suggest."
+        
+        
+        # Prompt function name: select next point
+        self.prompt_func_name = "cut_selection_ratio"
+        # Prompt function inputs: current point, destination point, unvisited points, distance matrix
+        self.prompt_func_inputs = ["num_cuts", "obj_parallelism", "efficacy", "support", "integral_support", "normalized_violation", "mean_coeff_cut", "max_coeff_cut", "min_coeff_cut", "std_coeff_cut", "mean_coeff_obj", "max_coeff_obj", "min_coeff_obj", "std_coeff_obj", ]
+        # Prompt function output: next point
+        self.prompt_func_outputs = ["selection_ratio"]
+        # Description of prompt function inputs and outputs
+        self.prompt_inout_inf = "'num_cuts': Number of candidate cuts generated at the current node. 'num_cuts' is an integer.\
+        'obj_parallelism': obj_parallelism[i] indicates the objective parallelism of the i-th candidate cut. 'obj_parallelism' is a Numpy array with length num_cuts. \
+        'efficacy': efficacy[i] indicates the efficacy of the i-th candidate cut. 'efficacy' is a Numpy array with length num_cuts. \
+        'support': support[i] indicates the proportion of variables involved in the i-th candidate cut. 'support' is a Numpy array with length num_cuts. \
+        'integral_support': integral_support[i] indicates the proportion of integer variables in the i-th candidate cut. 'integral_support' is a Numpy array with length num_cuts. \
+        'normalized_violation': normalized_violation[i] indicates the normalized violation of the i-th candidate cut under the current LP solution. 'normalized_violation' is a Numpy array with length num_cuts. \
+        'mean_coeff_cut': mean_coeff_cut[i] indicates the mean of the coefficients of the i-th candidate cut. 'mean_coeff_cut' is a Numpy array with length num_cuts. \
+        'max_coeff_cut': max_coeff_cut[i] indicates the maximum coefficient of the i-th candidate cut. 'max_coeff_cut' is a Numpy array with length num_cuts. \
+        'min_coeff_cut': min_coeff_cut[i] indicates the minimum coefficient of the i-th candidate cut. 'min_coeff_cut' is a Numpy array with length num_cuts. \
+        'std_coeff_cut': std_coeff_cut[i] indicates the standard deviation of the coefficients of the i-th candidate cut. 'std_coeff_cut' is a Numpy array with length num_cuts. \
+        'mean_coeff_obj': mean_coeff_obj[i] indicates the mean of all objective coefficients, repeated for the i-th candidate cut. 'mean_coeff_obj' is a Numpy array with length num_cuts. \
+        'max_coeff_obj': max_coeff_obj[i] indicates the maximum of all objective coefficients, repeated for the i-th candidate cut. 'max_coeff_obj' is a Numpy array with length num_cuts. \
+        'min_coeff_obj': min_coeff_obj[i] indicates the minimum of all objective coefficients, repeated for the i-th candidate cut. 'min_coeff_obj' is a Numpy array with length num_cuts. \
+        'std_coeff_obj': std_coeff_obj[i] indicates the standard deviation of all objective coefficients, repeated for the i-th candidate cut. 'std_coeff_obj' is a Numpy array with length num_cuts. \
+        'selection_ratio' is a float value that you need to create manually. 'selection_ratio' represents the recommended proportion of cuts to select."
+        # Other prompt descriptions
+        self.prompt_other_inf = "All are Numpy arrays. I don't give you 'selection_ratio' so that you need to create it manually. 'selection_ratio' is a float value ."
+
+
+    def get_task(self):
+        #################################
+        ### Get task description ###
+        #################################
+        return self.prompt_task
+    
+    def get_func_name(self):
+        #################################
+        ### Get prompt function name ###
+        #################################
+        return self.prompt_func_name
+    
+    def get_func_inputs(self):
+        #################################
+        ### Get prompt function inputs ###
+        #################################
+        return self.prompt_func_inputs
+    
+    def get_func_outputs(self):
+        #################################
+        ### Get prompt function outputs ###
+        #################################
+        return self.prompt_func_outputs
+    
+    def get_inout_inf(self):
+        #################################
+        ### Get prompt function input/output description ###
+        #################################
+        return self.prompt_inout_inf
+
+    def get_other_inf(self):
+        #################################
+        ### Get other prompt descriptions ###
+        #################################
+        return self.prompt_other_inf
